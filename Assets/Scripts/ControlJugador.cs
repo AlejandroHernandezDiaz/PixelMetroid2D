@@ -8,11 +8,13 @@ public class ControlJugador : MonoBehaviour
 
     private Rigidbody2D fisica;
     private SpriteRenderer sprite;
+    private Animator animacion;
 
     private void Start()
     {
         fisica = GetComponent<Rigidbody2D>();
         sprite = GetComponent<SpriteRenderer>();
+        animacion = GetComponent<Animator>();
     }
 
     private void FixedUpdate()
@@ -29,15 +31,36 @@ public class ControlJugador : MonoBehaviour
         }
 
         //si va hacia la derecha, flipX = false
-        if (fisica.linearVelocity.x >= 0)
+        if (fisica.linearVelocity.x > 0)
         {
             sprite.flipX = false;
         }     
-        else
+        //si va hacia la izquierda volteo
+        else if (fisica.linearVelocity.x < 0)
         {
             sprite.flipX = true;
         }
-        //si va hacia la izquierda volteo
+
+        AnimarJugador();
+    }
+
+    private void AnimarJugador()
+    {
+        //Jugador saltando
+        if (!TocarSuelo())
+        {
+            animacion.Play("jugadorSaltando");
+        }
+        //Jugador corriendo
+        else if ((fisica.linearVelocity.x > 1 || fisica.linearVelocity.x < -1) && fisica.linearVelocity.y == 0)
+        {
+            animacion.Play("jugadorCorriendo");
+        }
+        //Jugador parado
+        else if ((fisica.linearVelocity.x < 1 || fisica.linearVelocity.x > -1) && fisica.linearVelocity.y == 0)
+        {
+            animacion.Play("jugadorParado");
+        }
     }
 
     private bool TocarSuelo()
