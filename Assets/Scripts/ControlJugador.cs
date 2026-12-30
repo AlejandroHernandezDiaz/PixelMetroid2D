@@ -6,12 +6,22 @@ public class ControlJugador : MonoBehaviour
     public int velocidad;
     public int fuerzaSalto;
 
+    public int puntuacion;
+    public int numVidas;
+    public int tiempoNivel;
+
     private Rigidbody2D fisica;
     private SpriteRenderer sprite;
     private Animator animacion;
 
+    private bool vulnerable;
+    private float tiempoInicio;
+    private int tiempoEmpleado;
+
     private void Start()
     {
+        tiempoInicio = Time.time;
+        vulnerable = true;
         fisica = GetComponent<Rigidbody2D>();
         sprite = GetComponent<SpriteRenderer>();
         animacion = GetComponent<Animator>();
@@ -42,6 +52,22 @@ public class ControlJugador : MonoBehaviour
         }
 
         AnimarJugador();
+
+        if (GameObject.FindGameObjectsWithTag("PowerUp").Length == 0)
+        {
+            GanarJuego();
+        }
+
+        //Actualiza tiempoEmpleado
+        tiempoEmpleado = (int)(Time.time - tiempoInicio);
+        //Comprueba si hemos consumido el tiempo del nivel
+        if (tiempoNivel - tiempoEmpleado < 0) FinJuego();
+    }
+
+    private void GanarJuego()
+    {  
+        puntuacion = (numVidas * 100) + (tiempoNivel - tiempoEmpleado);
+        Debug.Log("You win!" + puntuacion);
     }
 
     private void AnimarJugador()
@@ -72,5 +98,29 @@ public class ControlJugador : MonoBehaviour
     public void FinJuego()
     {
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+    }
+
+    public void IncrementarPuntos(int cantidad)
+    {
+        puntuacion += cantidad;
+    }
+
+    public void QuitarVida()
+    {
+        if (vulnerable)
+        {
+            vulnerable = false;
+            numVidas--;
+            if (numVidas == 0) FinJuego();
+            Invoke("HacerVulnerable", 1f);
+            sprite.color = Color.red;
+        }
+        
+    }
+
+    private void HacerVulnerable()
+    {
+        vulnerable = true;
+        sprite.color = Color.white;
     }
 }
